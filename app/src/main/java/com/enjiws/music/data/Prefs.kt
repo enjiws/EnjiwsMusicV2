@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
+import androidx.security.crypto.MasterKeys
 
 /** Pengaturan aplikasi. State-nya Compose, jadi UI langsung ikut berubah. */
 object Prefs {
@@ -52,10 +52,12 @@ object Prefs {
         if (::sp.isInitialized) return
         sp = context.getSharedPreferences("enjiws_settings", Context.MODE_PRIVATE)
         secure = try {
+            // API security-crypto 1.0.0: MasterKeys (MasterKey.Builder baru ada di 1.1.0-alpha).
+            val masterKeyAlias = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC)
             EncryptedSharedPreferences.create(
-                context,
                 "enjiws_secrets",
-                MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
+                masterKeyAlias,
+                context,
                 EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
                 EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
             )

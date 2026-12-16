@@ -204,7 +204,7 @@ fun SettingsScreen(onBack: () -> Unit, onExport: () -> Unit, onImport: () -> Uni
         ActionRow("Hapus riwayat putar", "${Store.history.size} lagu tercatat") { Store.clearHistory(); UiBus.toast("Riwayat dihapus") }
 
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        Text("ENJIWS Music 2.11", Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("ENJIWS Music 2.11.1", Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("", Modifier.padding(bottom = 24.dp))
     }
     if (eq) EqualizerSheet { eq = false }
