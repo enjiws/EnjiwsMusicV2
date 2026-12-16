@@ -58,12 +58,12 @@ val Accents = listOf(
 )
 
 /**
- * Aksen aktif untuk tombol utama. Sengaja SOLID (bukan gradien) supaya tampilan
- * lebih tenang dan premium. Nama fungsi dipertahankan agar file lain tidak perlu diubah.
+ * Aksen aktif untuk tombol utama: gradien berani dari warna aksen ke warna
+ * glow pasangannya. Nama fungsi dipertahankan agar file lain tidak perlu diubah.
  */
 fun accentGradient(): Brush {
     val a = Accents[Prefs.accent.coerceIn(Accents.indices)]
-    return Brush.linearGradient(listOf(a.color, a.color))
+    return Brush.linearGradient(listOf(a.color, a.glow))
 }
 
 /** Alias lama (dipakai file Premium.kt): aksen aktif. */
@@ -117,18 +117,18 @@ private val Light = lightColorScheme(
 // Lebih besar & lebih jelas: teks kecil minimal 12sp, tidak ada ExtraBold berlebihan.
 
 private val AppTypography = Typography(
-    headlineLarge = TextStyle(fontFamily = Poppins, fontSize = 30.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp),
-    headlineMedium = TextStyle(fontFamily = Poppins, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp),
-    headlineSmall = TextStyle(fontFamily = Poppins, fontSize = 22.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold),
-    titleLarge = TextStyle(fontFamily = Poppins, fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold),
-    titleMedium = TextStyle(fontFamily = Poppins, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold),
-    titleSmall = TextStyle(fontFamily = Poppins, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
+    headlineLarge = TextStyle(fontFamily = Poppins, fontSize = 32.sp, lineHeight = 39.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.7).sp),
+    headlineMedium = TextStyle(fontFamily = Poppins, fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp),
+    headlineSmall = TextStyle(fontFamily = Poppins, fontSize = 22.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp),
+    titleLarge = TextStyle(fontFamily = Poppins, fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp),
+    titleMedium = TextStyle(fontFamily = Poppins, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold),
+    titleSmall = TextStyle(fontFamily = Poppins, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold),
     bodyLarge = TextStyle(fontFamily = Poppins, fontSize = 16.sp, lineHeight = 24.sp),
     bodyMedium = TextStyle(fontFamily = Poppins, fontSize = 14.sp, lineHeight = 21.sp),
     bodySmall = TextStyle(fontFamily = Poppins, fontSize = 13.sp, lineHeight = 18.sp),
-    labelLarge = TextStyle(fontFamily = Poppins, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
-    labelMedium = TextStyle(fontFamily = Poppins, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium),
-    labelSmall = TextStyle(fontFamily = Poppins, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium)
+    labelLarge = TextStyle(fontFamily = Poppins, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
+    labelMedium = TextStyle(fontFamily = Poppins, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold),
+    labelSmall = TextStyle(fontFamily = Poppins, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp)
 )
 
 // Radius lebih konsisten: kecil untuk kontrol, sedang untuk kartu, besar untuk sheet.

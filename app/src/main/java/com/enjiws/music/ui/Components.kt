@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
@@ -50,7 +51,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -67,6 +67,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -119,8 +121,20 @@ fun Cover(model: Any?, size: Dp, modifier: Modifier = Modifier, radius: Dp = 12.
 
 @Composable
 fun CoverBox(model: Any?, modifier: Modifier, radius: Dp = 12.dp, iconSize: Dp = 28.dp) {
+    val shape = RoundedCornerShape(radius)
     Box(
-        modifier.clip(RoundedCornerShape(radius)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        modifier
+            .shadow(8.dp, shape, ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.45f))
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.surfaceContainerHighest,
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+                    )
+                )
+            )
+            .border(1.dp, Color.White.copy(alpha = 0.10f), shape),
         contentAlignment = Alignment.Center
     ) {
         // Ikon di bawah, gambar di atas: kalau gambar gagal dimuat, ikon tetap terlihat.
@@ -146,14 +160,56 @@ fun PlayingBars(active: Boolean = true, color: Color = MaterialTheme.colorScheme
     }
 }
 
+// ------------------------------------------------------------- loading
+
+/** Blok shimmer untuk skeleton loading (lebih premium daripada spinner di tengah layar). */
+@Composable
+fun ShimmerBox(modifier: Modifier = Modifier, radius: Dp = 14.dp) {
+    val transition = rememberInfiniteTransition(label = "shimmer")
+    val shift by transition.animateFloat(
+        initialValue = -1f,
+        targetValue = 2f,
+        animationSpec = infiniteRepeatable(tween(1250, easing = LinearEasing), RepeatMode.Restart),
+        label = "shimmerShift"
+    )
+    val base = MaterialTheme.colorScheme.surfaceContainerHigh
+    val highlight = MaterialTheme.colorScheme.surfaceContainerHighest
+    Box(
+        modifier.clip(RoundedCornerShape(radius)).background(
+            Brush.linearGradient(
+                colors = listOf(base, highlight, base),
+                start = Offset(shift * 420f, 0f),
+                end = Offset((shift + 1f) * 420f, 240f)
+            )
+        )
+    )
+}
+
+/** Skeleton baris lagu untuk hasil pencarian yang sedang dimuat. */
+@Composable
+fun TrackSkeletonRows(rows: Int = 6, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        repeat(rows) { index ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ShimmerBox(Modifier.size(56.dp), radius = 14.dp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ShimmerBox(Modifier.fillMaxWidth(if (index % 3 == 0) 0.72f else 0.88f).height(15.dp), radius = 7.dp)
+                    ShimmerBox(Modifier.fillMaxWidth(0.46f).height(12.dp), radius = 6.dp)
+                }
+            }
+        }
+    }
+}
+
 // --------------------------------------------------------------- baris
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
-    Row(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 18.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(4.dp).height(20.dp).clip(RoundedCornerShape(2.dp)).background(MaterialTheme.colorScheme.primary))
-        Spacer(Modifier.width(10.dp))
-        Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.weight(1f))
+    Row(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(5.dp).height(24.dp).clip(RoundedCornerShape(3.dp)).background(accentGradient()))
+        Spacer(Modifier.width(11.dp))
+        Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp, modifier = Modifier.weight(1f))
         action?.invoke()
     }
 }
@@ -162,10 +218,23 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, action: (@Composab
 fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
     Column(
         modifier.fillMaxWidth().padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Icon(icon, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(title, style = MaterialTheme.typography.titleMedium)
+        Box(
+            Modifier.size(92.dp)
+                .shadow(18.dp, CircleShape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.34f))
+                .clip(CircleShape)
+                .background(
+                    Brush.radialGradient(
+                        listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surfaceContainer)
+                    )
+                )
+                .border(1.dp, GlassBorder, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(icon, null, Modifier.size(42.dp), tint = MaterialTheme.colorScheme.primary)
+        }
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
         Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         action?.invoke()
@@ -185,8 +254,21 @@ fun TrackRow(
     val current = now.track?.key == track.key
     val openMenu = LocalTrackMenu.current
     Row(
-        modifier.fillMaxWidth().padding(horizontal = 8.dp).clip(RoundedCornerShape(16.dp))
-            .background(if (current) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Color.Transparent)
+        modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 2.dp).clip(RoundedCornerShape(18.dp))
+            .background(
+                if (current) Brush.linearGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
+                        Color.Transparent
+                    )
+                ) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
+            )
+            .border(
+                1.dp,
+                if (current) MaterialTheme.colorScheme.primary.copy(alpha = 0.30f) else Color.Transparent,
+                RoundedCornerShape(18.dp)
+            )
             .clickable(onClick = onClick).padding(start = 8.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -225,35 +307,65 @@ fun MiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val track = s.track ?: return
     val pos by rememberPosition(500)
     val progress = if (s.durationMs > 0) (pos.toFloat() / s.durationMs).coerceIn(0f, 1f) else 0f
-    Surface(
-        modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
-            .clickable(onClick = onOpen),
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh
+    val shape = RoundedCornerShape(24.dp)
+    Box(
+        modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp)
+            .shadow(18.dp, shape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f))
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.88f),
+                        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
+                        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.98f)
+                    )
+                )
+            )
+            .border(1.dp, GlassBorder, shape)
+            .clickable(onClick = onOpen)
     ) {
         Column {
-            Row(Modifier.padding(start = 10.dp, end = 4.dp, top = 8.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Cover(track.cover, 48.dp, radius = 12.dp)
-                Spacer(Modifier.width(10.dp))
+            Row(Modifier.padding(start = 10.dp, end = 4.dp, top = 9.dp, bottom = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                Cover(track.cover, 52.dp, radius = 14.dp)
+                Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(track.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                    Text(track.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
                     Text(track.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                if (s.isPlaying) {
+                    PlayingBars(active = true)
+                    Spacer(Modifier.width(2.dp))
+                }
                 IconButton(onClick = { PlayerHub.previous() }) { Icon(Icons.Rounded.SkipPrevious, "Sebelumnya") }
-                IconButton(
-                    onClick = { PlayerHub.togglePlay() },
-                    modifier = Modifier.size(44.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.primary)
+                Box(
+                    Modifier.size(46.dp)
+                        .shadow(12.dp, CircleShape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.42f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.48f))
+                        .pressable { PlayerHub.togglePlay() }
+                        .clip(CircleShape)
+                        .background(accentGradient())
+                        .border(1.dp, Color.White.copy(alpha = 0.26f), CircleShape),
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(if (s.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (s.isPlaying) "Jeda" else "Putar",
                         tint = MaterialTheme.colorScheme.onPrimary)
                 }
                 IconButton(onClick = { PlayerHub.next() }) { Icon(Icons.Rounded.SkipNext, "Berikutnya") }
             }
-            if (s.buffering) LinearProgressIndicator(Modifier.fillMaxWidth().height(2.dp))
-            else LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(2.dp),
-                trackColor = Color.Transparent)
+            if (s.buffering) {
+                LinearProgressIndicator(
+                    Modifier.fillMaxWidth().height(3.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = Color.Transparent
+                )
+            } else {
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.fillMaxWidth().height(3.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = Color.Transparent
+                )
+            }
         }
     }
 }
@@ -413,10 +525,10 @@ fun NameDialog(title: String, initial: String = "", confirm: String = "Simpan", 
 /** Kartu persegi (cover + judul + subjudul) untuk baris horizontal di Beranda. */
 @Composable
 fun SquareCard(cover: Any?, title: String, subtitle: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.width(140.dp).pressable(onClick).padding(4.dp)) {
-        CoverBox(cover, Modifier.size(132.dp), radius = 18.dp, iconSize = 44.dp)
-        Spacer(Modifier.height(8.dp))
-        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+    Column(modifier.width(144.dp).pressable(onClick).padding(4.dp)) {
+        CoverBox(cover, Modifier.size(136.dp), radius = 20.dp, iconSize = 44.dp)
+        Spacer(Modifier.height(9.dp))
+        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
         Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

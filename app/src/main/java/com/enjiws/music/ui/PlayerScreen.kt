@@ -234,15 +234,24 @@ private fun PlayerScreenContent(onClose: () -> Unit, onQueue: () -> Unit) {
                             val density = LocalDensity.current
                             val glowRadius = with(density) { (side * 0.75f).toPx() }
                             Box(
-                                Modifier.size(side * 1.25f).background(
-                                    Brush.radialGradient(listOf(Emerald.copy(alpha = 0.35f), Color.Transparent), radius = glowRadius),
+                                Modifier.size(side * 1.32f).background(
+                                    Brush.radialGradient(
+                                        listOf(
+                                            lerp(bg, MaterialTheme.colorScheme.primary, 0.38f).copy(alpha = 0.62f),
+                                            MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+                                            Color.Transparent
+                                        ),
+                                        radius = glowRadius
+                                    ),
                                     CircleShape
                                 )
                             )
                             CoverBox(
                                 track.cover,
-                                Modifier.size(side).shadow(16.dp, RoundedCornerShape(20.dp)).graphicsLayer { scaleX = scale; scaleY = scale },
-                                radius = 20.dp, iconSize = side * 0.3f
+                                Modifier.size(side)
+                                    .shadow(28.dp, RoundedCornerShape(24.dp), ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.34f), spotColor = Color.Black.copy(alpha = 0.62f))
+                                    .graphicsLayer { scaleX = scale; scaleY = scale },
+                                radius = 24.dp, iconSize = side * 0.3f
                             )
                         }
                     }
@@ -276,13 +285,16 @@ private fun PlayerScreenContent(onClose: () -> Unit, onQueue: () -> Unit) {
                     Icon(Icons.Rounded.SkipPrevious, "Sebelumnya", tint = white, modifier = Modifier.size(40.dp))
                 }
                 Box(
-                    Modifier.size(76.dp)
-                        .clip(CircleShape).background(MaterialTheme.colorScheme.primary).clickable { PlayerHub.togglePlay() },
+                    Modifier.size(80.dp)
+                        .shadow(22.dp, CircleShape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.48f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.56f))
+                        .pressable { PlayerHub.togglePlay() }
+                        .clip(CircleShape).background(accentGradient())
+                        .border(1.dp, Color.White.copy(alpha = 0.30f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     if (s.buffering) CircularProgressIndicator(Modifier.size(36.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 3.dp)
                     else Icon(if (s.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (s.isPlaying) "Jeda" else "Putar",
-                        tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(36.dp))
+                        tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(38.dp))
                 }
                 IconButton(onClick = { PlayerHub.next() }, modifier = Modifier.size(64.dp)) {
                     Icon(Icons.Rounded.SkipNext, "Berikutnya", tint = white, modifier = Modifier.size(40.dp))
@@ -331,8 +343,9 @@ private fun PlayerScreenContent(onClose: () -> Unit, onQueue: () -> Unit) {
 @Composable
 private fun CircleButton(icon: ImageVector, desc: String, tint: Color = Color.White, onClick: () -> Unit) {
     Box(
-        Modifier.size(38.dp).clip(CircleShape).background(Color.White.copy(0.14f))
-            .border(1.dp, Color.White.copy(0.1f), CircleShape).clickable(onClick = onClick),
+        Modifier.size(40.dp).clip(CircleShape)
+            .background(Brush.linearGradient(listOf(Color.White.copy(0.20f), Color.White.copy(0.08f))))
+            .border(1.dp, Color.White.copy(0.16f), CircleShape).pressable(onClick),
         contentAlignment = Alignment.Center
     ) { Icon(icon, desc, tint = tint, modifier = Modifier.size(20.dp)) }
 }

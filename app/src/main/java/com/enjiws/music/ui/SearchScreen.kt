@@ -241,7 +241,7 @@ fun SearchScreen(onOpenArtist: (BrowseItem) -> Unit, onOpenAlbum: (BrowseItem) -
                 hasContent && SearchState.category >= 2 -> {
                     val shown = when (SearchState.category) { 2 -> SearchState.albums; 3 -> SearchState.artists; else -> SearchState.playlists }
                     if (shown.isEmpty()) {
-                        if (SearchState.loading || SearchState.loadingCat) CircularProgressIndicator(Modifier.align(Alignment.Center))
+                        if (SearchState.loading || SearchState.loadingCat) TrackSkeletonRows(rows = 7)
                         else Text("Tidak ada hasil di kategori ini.", Modifier.align(Alignment.Center), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     } else {
                         LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
@@ -251,7 +251,7 @@ fun SearchScreen(onOpenArtist: (BrowseItem) -> Unit, onOpenAlbum: (BrowseItem) -
                         }
                     }
                 }
-                SearchState.loading && SearchState.results.isEmpty() -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                SearchState.loading && SearchState.results.isEmpty() -> TrackSkeletonRows(rows = 7)
                 SearchState.results.isNotEmpty() -> {
                     val listState = rememberLazyListState()
                     val lastVisible by remember { derivedStateOf { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 } }

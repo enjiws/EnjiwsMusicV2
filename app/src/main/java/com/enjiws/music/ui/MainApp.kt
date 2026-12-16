@@ -7,7 +7,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
-import androidx.compose.material3.Surface
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -16,6 +15,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.AnimatedVisibility
@@ -53,6 +53,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -189,13 +191,24 @@ fun MainApp(onExport: () -> Unit, onImport: () -> Unit) {
     }
 }
 
-/** Bilah navigasi datar: ikon + label selalu terlihat, tab aktif memakai warna aksen. */
+/** Bilah navigasi floating bergaya kaca: tab aktif berupa pill gradien aksen. */
 @Composable
 private fun PremiumNavBar(current: String?, onSelect: (String) -> Unit) {
-    Surface(
-        Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    val shape = RoundedCornerShape(28.dp)
+    Box(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
+            .shadow(18.dp, shape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f))
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.58f),
+                        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.96f)
+                    )
+                )
+            )
+            .border(1.dp, GlassBorder, shape)
     ) {
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
@@ -203,15 +216,19 @@ private fun PremiumNavBar(current: String?, onSelect: (String) -> Unit) {
         ) {
             topDests.forEach { d ->
                 val selected = current == d.route
-                val tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                val tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                 Column(
-                    Modifier.weight(1f).pressable { onSelect(d.route) }.padding(vertical = 4.dp),
+                    Modifier.weight(1f).padding(horizontal = 3.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(if (selected) accentGradient() else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
+                        .pressable { onSelect(d.route) }
+                        .padding(vertical = 7.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Icon(d.icon, d.label, tint = tint, modifier = Modifier.size(24.dp))
                     Spacer(Modifier.height(2.dp))
                     Text(d.label, color = tint, style = MaterialTheme.typography.labelSmall,
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1)
+                        fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold, maxLines = 1)
                 }
             }
         }

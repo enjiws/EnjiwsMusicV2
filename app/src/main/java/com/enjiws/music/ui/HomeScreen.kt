@@ -29,7 +29,6 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -90,7 +89,7 @@ fun HomeScreen(
             val dateLine = remember { SimpleDateFormat("EEEE, d MMMM yyyy", Locale("id", "ID")).format(Date()) }
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Enjiws Music", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    Text("ENJIWS MUSIC", color = MaterialTheme.colorScheme.primary, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.6.sp)
                     Text(greeting, style = MaterialTheme.typography.headlineLarge)
                     Text(dateLine, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -98,10 +97,18 @@ fun HomeScreen(
             }
 
             GlassCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp).pressable(onOpenSearch), radius = 28.dp) {
-                Row(Modifier.padding(horizontal = 18.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.primary)
+                Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier.size(42.dp).clip(CircleShape).background(accentGradient()),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Rounded.Search, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(22.dp))
+                    }
                     Spacer(Modifier.width(12.dp))
-                    Text("Cari lagu, artis, album, atau genre", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Column {
+                        Text("Cari musik", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                        Text("Lagu, artis, album, atau genre", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                    }
                 }
             }
 
@@ -117,7 +124,7 @@ fun HomeScreen(
                 HeroCard(hero) { PlayerHub.play(history.take(15).map { it.track }, 0) }
             }
             MoodCard()
-            if (HomeFeed.loading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp))
+            if (HomeFeed.loading) TrackSkeletonRows(rows = 3)
         }
 
         if (empty && !hasOnline && !HomeFeed.loading) {
@@ -250,12 +257,18 @@ fun HomeScreen(
 private fun QuickTile(icon: ImageVector, title: String, subtitle: String, modifier: Modifier, onClick: () -> Unit) {
     GlassCard(modifier.pressable(onClick), radius = 20.dp) {
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(20.dp))
+            Box(
+                Modifier.size(44.dp)
+                    .shadow(10.dp, CircleShape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.40f))
+                    .clip(CircleShape).background(accentGradient())
+                    .border(1.dp, Color.White.copy(alpha = 0.24f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(21.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column {
-                Text(title, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1)
+                Text(title, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, maxLines = 1)
                 Text(subtitle, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
         }
@@ -268,23 +281,42 @@ private fun HeroCard(track: Track, onPlay: () -> Unit) {
     val shape = RoundedCornerShape(28.dp)
     val cover = track.cover
     Box(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp).height(210.dp)
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp).height(226.dp)
+            .shadow(22.dp, shape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f), spotColor = Color.Black.copy(alpha = 0.55f))
             .clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .border(1.dp, GlassBorder, shape)
             .pressable(onPlay)
     ) {
         if (cover != null) {
             AsyncImage(model = cover, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.10f), Color.Black.copy(alpha = 0.90f)))))
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.verticalGradient(
+                    listOf(Color.Black.copy(alpha = 0.04f), Color.Black.copy(alpha = 0.34f), Color.Black.copy(alpha = 0.94f))
+                )
+            )
+        )
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.horizontalGradient(
+                    listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.20f), Color.Transparent)
+                )
+            )
+        )
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(0.72f).padding(start = 20.dp, bottom = 20.dp)) {
-            Text("Lanjutkan mendengarkan", color = MaterialTheme.colorScheme.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(6.dp))
-            Text(track.title, style = MaterialTheme.typography.titleLarge, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(track.artist, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.72f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Box(
+                Modifier.clip(RoundedCornerShape(50)).background(accentGradient())
+                    .padding(horizontal = 11.dp, vertical = 5.dp)
+            ) {
+                Text("LANJUTKAN MENDENGARKAN", color = MaterialTheme.colorScheme.onPrimary, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.1.sp)
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(track.title, style = MaterialTheme.typography.titleLarge, color = Color.White, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(track.artist, style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.76f), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        GradientCircleButton(onPlay, 56.dp, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 20.dp)) {
-            Icon(Icons.Rounded.PlayArrow, "Putar", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(30.dp))
+        GradientCircleButton(onPlay, 60.dp, Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 20.dp)) {
+            Icon(Icons.Rounded.PlayArrow, "Putar", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(32.dp))
         }
     }
 }
