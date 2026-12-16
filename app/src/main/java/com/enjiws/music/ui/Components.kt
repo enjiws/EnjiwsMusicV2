@@ -11,6 +11,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -206,10 +208,10 @@ fun TrackSkeletonRows(rows: Int = 6, modifier: Modifier = Modifier) {
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier, action: (@Composable () -> Unit)? = null) {
-    Row(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.width(5.dp).height(24.dp).clip(RoundedCornerShape(3.dp)).background(accentGradient()))
-        Spacer(Modifier.width(11.dp))
-        Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp, modifier = Modifier.weight(1f))
+    Row(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(6.dp).height(28.dp).clip(RoundedCornerShape(3.dp)).background(accentGradient()))
+        Spacer(Modifier.width(12.dp))
+        Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, fontSize = 21.sp, modifier = Modifier.weight(1f))
         action?.invoke()
     }
 }
@@ -241,7 +243,9 @@ fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifie
     }
 }
 
-/** Satu baris lagu. [playlistId] diteruskan ke menu supaya "hapus dari playlist" muncul di konteks yang tepat. */
+/** Satu baris lagu. [playlistId] diteruskan ke menu supaya "hapus dari playlist" muncul di konteks yang tepat.
+ *  Tekan lama barisnya juga membuka menu lagu yang sama seperti tombol titik tiga. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TrackRow(
     track: Track,
@@ -258,18 +262,19 @@ fun TrackRow(
             .background(
                 if (current) Brush.linearGradient(
                     listOf(
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.32f),
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
                         Color.Transparent
                     )
                 ) else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
             )
             .border(
                 1.dp,
-                if (current) MaterialTheme.colorScheme.primary.copy(alpha = 0.30f) else Color.Transparent,
+                if (current) MaterialTheme.colorScheme.primary.copy(alpha = 0.45f) else Color.Transparent,
                 RoundedCornerShape(18.dp)
             )
-            .clickable(onClick = onClick).padding(start = 8.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            .combinedClickable(onClick = onClick, onLongClick = { openMenu(track, playlistId) })
+            .padding(start = 8.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Cover(track.cover, 56.dp)
@@ -310,13 +315,13 @@ fun MiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(24.dp)
     Box(
         modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp)
-            .shadow(18.dp, shape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.30f))
+            .shadow(24.dp, shape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.38f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.44f))
             .clip(shape)
             .background(
                 Brush.linearGradient(
                     listOf(
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.88f),
-                        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
                         MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.98f)
                     )
                 )
@@ -522,13 +527,15 @@ fun NameDialog(title: String, initial: String = "", confirm: String = "Simpan", 
     )
 }
 
-/** Kartu persegi (cover + judul + subjudul) untuk baris horizontal di Beranda. */
+/** Kartu persegi (cover + judul + subjudul) untuk baris horizontal di Beranda.
+ *  [onLongClick] opsional: tekan lama membuka menu lagu. Ditaruh sebelum
+ *  [onClick] supaya trailing lambda tetap mengikat ke onClick. */
 @Composable
-fun SquareCard(cover: Any?, title: String, subtitle: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.width(144.dp).pressable(onClick).padding(4.dp)) {
-        CoverBox(cover, Modifier.size(136.dp), radius = 20.dp, iconSize = 44.dp)
-        Spacer(Modifier.height(9.dp))
-        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+fun SquareCard(cover: Any?, title: String, subtitle: String, onLongClick: (() -> Unit)? = null, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.width(156.dp).pressableLong(onLongClick, onClick).padding(4.dp)) {
+        CoverBox(cover, Modifier.size(148.dp), radius = 22.dp, iconSize = 48.dp)
+        Spacer(Modifier.height(10.dp))
+        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
         Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

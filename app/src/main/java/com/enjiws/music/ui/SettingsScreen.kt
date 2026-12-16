@@ -97,6 +97,7 @@ fun SettingsScreen(onBack: () -> Unit, onExport: () -> Unit, onImport: () -> Uni
 
         Header("Pemutaran")
         SwitchRow("Radio otomatis", "Tambahkan lagu terkait saat antrean habis", Prefs.autoplay) { Prefs.updateAutoplay(it) }
+        SwitchRow("Lanjut saat headset tersambung", "Kalau lagu terjeda karena headset/Bluetooth terputus, putar lagi otomatis saat tersambung kembali", Prefs.headphoneResume) { Prefs.updateHeadphoneResume(it) }
         SwitchRow("Hemat data", "Pilih kualitas audio online yang lebih rendah", Prefs.dataSaver) { Prefs.updateDataSaver(it) }
         SwitchRow("Tanya kualitas saat unduh", "Pilih kualitas setiap kali mengunduh. Kalau mati, otomatis kualitas terbaik.", Prefs.askDownloadQuality) { Prefs.updateAskDownloadQuality(it) }
 
@@ -166,7 +167,7 @@ fun SettingsScreen(onBack: () -> Unit, onExport: () -> Unit, onImport: () -> Uni
         )
         Text(
             "Tanpa key, mood dideteksi dengan kata kunci lokal. Dengan key, teks perasaanmu dikirim ke Claude (Anthropic) " +
-                "dan pemakaiannya ditagih ke akunmu. Key tersimpan di HP ini saja; jangan dibagikan.",
+                "dan pemakaiannya ditagih ke akunmu. Key tersimpan terenkripsi di HP ini saja; jangan dibagikan.",
             Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
@@ -192,17 +193,18 @@ fun SettingsScreen(onBack: () -> Unit, onExport: () -> Unit, onImport: () -> Uni
         if (serverStatus.isNotBlank()) Text(serverStatus, Modifier.padding(horizontal = 16.dp), style = MaterialTheme.typography.bodyMedium)
         Text(
             "Lagu dari servermu ikut muncul di pencarian dan diputar apa adanya (FLAC/Hi-Res tanpa transcode). " +
-                "Password tersimpan di HP ini saja.",
+                "Password tersimpan terenkripsi di HP ini saja.",
             Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
         Header("Data")
+        StorageCard()
         ActionRow("Cadangkan favorit & playlist", "Simpan ke file JSON", onExport)
         ActionRow("Pulihkan dari cadangan", "Gabungkan dari file JSON", onImport)
         ActionRow("Hapus riwayat putar", "${Store.history.size} lagu tercatat") { Store.clearHistory(); UiBus.toast("Riwayat dihapus") }
 
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        Text("ENJIWS Music 2.10", Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("ENJIWS Music 2.11", Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("", Modifier.padding(bottom = 24.dp))
     }
     if (eq) EqualizerSheet { eq = false }
@@ -253,4 +255,56 @@ private fun ActionRow(title: String, subtitle: String, onClick: () -> Unit) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
         Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
+}
+
+/** Kartu penyimpanan: ukuran unduhan ENJIWS (Musik/ENJIWS) + cache aplikasi. */
+@Composable
+private fun StorageCard() {
+    val context = LocalContext.current
+    var info by remember { mutableStateOf<Pair<Int, Long>?>(null) }
+    var cacheBytes by remember { mutableStateOf(0L) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            var count = 0
+            var bytes = 0L
+            runCatching {
+                val uri = android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+                val projection = arrayOf(android.provider.MediaStore.Audio.Media.SIZE)
+                val selection = "${android.provider.MediaStore.Audio.Media.RELATIVE_PATH} LIKE ?"
+                context.contentResolver.query(uri, projection, selection, arrayOf("%ENJIWS%"), null)?.use { c ->
+                    val sizeIdx = c.getColumnIndex(android.provider.MediaStore.Audio.Media.SIZE)
+                    while (c.moveToNext()) {
+                        count++
+                        if (sizeIdx >= 0) bytes += c.getLong(sizeIdx)
+                    }
+                }
+            }
+            val cache = runCatching {
+                context.cacheDir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+            }.getOrDefault(0L)
+            info = count to bytes
+            cacheBytes = cache
+        }
+    }
+    GlassCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), radius = 22.dp) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Penyimpanan", style = MaterialTheme.typography.titleMedium)
+            val dl = info
+            Text(
+                if (dl == null) "Menghitung unduhan…" else "Unduhan ENJIWS: ${dl.first} lagu · ${formatBytes(dl.second)}",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                "Cache aplikasi: ${formatBytes(cacheBytes)}",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+private fun formatBytes(bytes: Long): String = when {
+    bytes >= 1_000_000_000L -> "%.1f GB".format(bytes / 1_000_000_000.0)
+    bytes >= 1_000_000L -> "%.1f MB".format(bytes / 1_000_000.0)
+    bytes >= 1_000L -> "%.1f KB".format(bytes / 1_000.0)
+    else -> "$bytes B"
 }

@@ -12,8 +12,8 @@ android {
         applicationId = "com.enjiws.music"
         minSdk = 24
         targetSdk = 35
-        versionCode = 8
-        versionName = "2.10"
+        versionCode = 9
+        versionName = "2.11"
     }
 
     buildFeatures {
@@ -45,6 +45,7 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.8.3")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.palette:palette-ktx:1.0.0")
+    implementation("androidx.security:security-crypto:1.0.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 
     implementation("androidx.media3:media3-session:1.4.1")

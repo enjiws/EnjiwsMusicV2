@@ -1,8 +1,12 @@
 package com.enjiws.music.playback
 
 import android.app.PendingIntent
+import android.bluetooth.BluetoothDevice
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.media.AudioManager
 import android.media.audiofx.Equalizer
 import android.net.Uri
 import android.os.Handler
@@ -65,6 +69,38 @@ class PlaybackService : MediaSessionService() {
     private var lastRecordedId: String? = null
     private val saveRunnable = Runnable { saveQueue() }
 
+    // Auto-resume headset: ingat kalau jeda terjadi karena headset/Bluetooth
+    // terputus saat lagu jalan, lalu lanjutkan saat tersambung lagi (maks. 15 menit).
+    private var resumeOnReconnectAt = 0L
+    private val headsetReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                AudioManager.ACTION_AUDIO_BECOMING_NOISY -> {
+                    if (Prefs.headphoneResume && player.isPlaying) {
+                        resumeOnReconnectAt = SystemClock.elapsedRealtime()
+                    }
+                }
+                Intent.ACTION_HEADSET_PLUG -> {
+                    if (intent.getIntExtra("state", 0) == 1) maybeResumeOnReconnect()
+                }
+                BluetoothDevice.ACTION_ACL_CONNECTED -> maybeResumeOnReconnect()
+            }
+        }
+    }
+
+    private fun maybeResumeOnReconnect() {
+        if (!Prefs.headphoneResume) return
+        val at = resumeOnReconnectAt
+        resumeOnReconnectAt = 0L
+        if (at == 0L) return
+        if (SystemClock.elapsedRealtime() - at > 15 * 60_000L) return
+        if (!::player.isInitialized || player.playWhenReady || player.mediaItemCount == 0) return
+        // Beri jeda sebentar supaya rute audio baru stabil dulu.
+        handler.postDelayed({
+            if (!player.playWhenReady && player.mediaItemCount > 0) player.play()
+        }, 600L)
+    }
+
     // Mengubah enjiws://resolve?... jadi URL audio asli tepat saat dimuat (di thread loader).
     private val resolver = ResolvingDataSource.Resolver { spec: DataSpec ->
         if (spec.uri.scheme != RESOLVE_SCHEME) return@Resolver spec
@@ -101,6 +137,11 @@ class PlaybackService : MediaSessionService() {
 
         restoreQueue()
         player.addListener(playerListener)
+        registerReceiver(headsetReceiver, IntentFilter().apply {
+            addAction(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
+            addAction(Intent.ACTION_HEADSET_PLUG)
+            addAction(BluetoothDevice.ACTION_ACL_CONNECTED)
+        })
         SleepTimer.attach(player)
         PlayerVolume.attach(player)
         AudioFx.attach(player.audioSessionId)
@@ -123,6 +164,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        runCatching { unregisterReceiver(headsetReceiver) }
         handler.removeCallbacks(saveRunnable)
         saveQueue()
         scope.cancel()
@@ -163,6 +205,7 @@ class PlaybackService : MediaSessionService() {
         override fun onAudioSessionIdChanged(audioSessionId: Int) = AudioFx.attach(audioSessionId)
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            if (playWhenReady) resumeOnReconnectAt = 0L
             if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) {
                 SleepTimer.onEndOfTrackReached()
             }

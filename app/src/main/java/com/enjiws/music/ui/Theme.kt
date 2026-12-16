@@ -63,7 +63,7 @@ val Accents = listOf(
  */
 fun accentGradient(): Brush {
     val a = Accents[Prefs.accent.coerceIn(Accents.indices)]
-    return Brush.linearGradient(listOf(a.color, a.glow))
+    return Brush.linearGradient(listOf(a.color, lerp(a.color, a.glow, 0.55f), a.glow))
 }
 
 /** Alias lama (dipakai file Premium.kt): aksen aktif. */
@@ -117,11 +117,11 @@ private val Light = lightColorScheme(
 // Lebih besar & lebih jelas: teks kecil minimal 12sp, tidak ada ExtraBold berlebihan.
 
 private val AppTypography = Typography(
-    headlineLarge = TextStyle(fontFamily = Poppins, fontSize = 32.sp, lineHeight = 39.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.7).sp),
-    headlineMedium = TextStyle(fontFamily = Poppins, fontSize = 27.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp),
-    headlineSmall = TextStyle(fontFamily = Poppins, fontSize = 22.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.3).sp),
-    titleLarge = TextStyle(fontFamily = Poppins, fontSize = 20.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.2).sp),
-    titleMedium = TextStyle(fontFamily = Poppins, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold),
+    headlineLarge = TextStyle(fontFamily = Poppins, fontSize = 37.sp, lineHeight = 44.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.9).sp),
+    headlineMedium = TextStyle(fontFamily = Poppins, fontSize = 30.sp, lineHeight = 37.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.6).sp),
+    headlineSmall = TextStyle(fontFamily = Poppins, fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.4).sp),
+    titleLarge = TextStyle(fontFamily = Poppins, fontSize = 22.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.3).sp),
+    titleMedium = TextStyle(fontFamily = Poppins, fontSize = 17.sp, lineHeight = 25.sp, fontWeight = FontWeight.ExtraBold),
     titleSmall = TextStyle(fontFamily = Poppins, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold),
     bodyLarge = TextStyle(fontFamily = Poppins, fontSize = 16.sp, lineHeight = 24.sp),
     bodyMedium = TextStyle(fontFamily = Poppins, fontSize = 14.sp, lineHeight = 21.sp),

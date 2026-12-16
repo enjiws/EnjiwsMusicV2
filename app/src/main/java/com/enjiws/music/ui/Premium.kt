@@ -5,6 +5,8 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -44,9 +46,10 @@ val GlassBorder: Brush
         val accent = currentAccent()
         return Brush.linearGradient(
             listOf(
-                Color.White.copy(alpha = 0.20f),
-                accent.color.copy(alpha = 0.28f),
-                Color.White.copy(alpha = 0.05f)
+                Color.White.copy(alpha = 0.34f),
+                accent.color.copy(alpha = 0.55f),
+                accent.glow.copy(alpha = 0.30f),
+                Color.White.copy(alpha = 0.08f)
             )
         )
     }
@@ -69,35 +72,75 @@ fun Modifier.pressable(onClick: () -> Unit): Modifier = composed {
         }
 }
 
-/** Latar aurora: hitam pekat dengan dua semburat cahaya aksen yang berani tapi tetap gelap. */
+/**
+ * Seperti [pressable], tapi juga mendukung tekan lama (menu lagu).
+ * Parameter onLongClick ditaruh SEBELUM onClick supaya trailing lambda
+ * tetap mengikat ke onClick.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+fun Modifier.pressableLong(onLongClick: (() -> Unit)? = null, onClick: () -> Unit): Modifier = composed {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val haptic = LocalHapticFeedback.current
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.95f else 1f,
+        animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
+        label = "pressLong"
+    )
+    this
+        .graphicsLayer { scaleX = scale; scaleY = scale }
+        .combinedClickable(
+            interactionSource = source,
+            indication = null,
+            onLongClick = onLongClick?.let {
+                {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    it()
+                }
+            }
+        ) {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onClick()
+        }
+}
+
+/** Latar aurora: hitam pekat dengan semburat cahaya aksen yang jauh lebih berani. */
 fun Modifier.aurora(): Modifier = drawBehind {
     val w = size.width
     val h = size.height
-    drawRect(Color(0xFF070907))
+    drawRect(Color(0xFF050705))
     val accent = currentAccent()
-    val top = Offset(w * 0.18f, -h * 0.04f)
+    val top = Offset(w * 0.12f, -h * 0.06f)
     drawCircle(
         brush = Brush.radialGradient(
-            listOf(accent.color.copy(alpha = 0.24f), accent.glow.copy(alpha = 0.07f), Color.Transparent),
-            center = top, radius = w * 1.05f
+            listOf(accent.color.copy(alpha = 0.42f), accent.glow.copy(alpha = 0.16f), Color.Transparent),
+            center = top, radius = w * 1.15f
         ),
-        radius = w * 1.05f, center = top
+        radius = w * 1.15f, center = top
     )
-    val side = Offset(w * 1.02f, h * 0.34f)
+    val side = Offset(w * 1.05f, h * 0.32f)
     drawCircle(
         brush = Brush.radialGradient(
-            listOf(accent.glow.copy(alpha = 0.13f), Color.Transparent),
-            center = side, radius = w * 0.78f
+            listOf(accent.glow.copy(alpha = 0.24f), accent.color.copy(alpha = 0.08f), Color.Transparent),
+            center = side, radius = w * 0.85f
         ),
-        radius = w * 0.78f, center = side
+        radius = w * 0.85f, center = side
     )
-    val floor = Offset(w * 0.45f, h * 1.04f)
+    val floor = Offset(w * 0.40f, h * 1.06f)
     drawCircle(
         brush = Brush.radialGradient(
-            listOf(accent.container.copy(alpha = 0.34f), Color.Transparent),
-            center = floor, radius = w * 0.92f
+            listOf(accent.container.copy(alpha = 0.55f), accent.color.copy(alpha = 0.12f), Color.Transparent),
+            center = floor, radius = w * 1.0f
         ),
-        radius = w * 0.92f, center = floor
+        radius = w * 1.0f, center = floor
+    )
+    val core = Offset(w * 0.85f, h * 0.78f)
+    drawCircle(
+        brush = Brush.radialGradient(
+            listOf(accent.color.copy(alpha = 0.14f), Color.Transparent),
+            center = core, radius = w * 0.55f
+        ),
+        radius = w * 0.55f, center = core
     )
 }
 
@@ -109,14 +152,14 @@ fun GlassCard(modifier: Modifier = Modifier, radius: Dp = 24.dp, content: @Compo
     val base = MaterialTheme.colorScheme.surfaceContainer
     Box(
         modifier
-            .shadow(10.dp, shape, ambientColor = accent.color.copy(alpha = 0.18f), spotColor = accent.color.copy(alpha = 0.22f))
+            .shadow(16.dp, shape, ambientColor = accent.color.copy(alpha = 0.30f), spotColor = accent.color.copy(alpha = 0.36f))
             .clip(shape)
             .background(
                 Brush.linearGradient(
                     listOf(
-                        lerp(base, accent.container, 0.34f).copy(alpha = 0.94f),
-                        base.copy(alpha = 0.88f),
-                        lerp(base, Color.Black, 0.28f).copy(alpha = 0.94f)
+                        lerp(base, accent.container, 0.52f).copy(alpha = 0.96f),
+                        lerp(base, accent.color, 0.10f).copy(alpha = 0.90f),
+                        lerp(base, Color.Black, 0.34f).copy(alpha = 0.96f)
                     )
                 )
             )

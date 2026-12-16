@@ -127,7 +127,8 @@ fun MainApp(onExport: () -> Unit, onImport: () -> Unit) {
                             onOpenHistory = { nav.navigate("collection/${CollectionRegistry.put("history", "")}") },
                             onOpenArtist = { nav.navigate("artist/${BrowseRegistry.put(it)}") },
                             onOpenAlbum = { nav.navigate("album/${BrowseRegistry.put(it)}") },
-                            onOpenMix = { nav.navigate("collection/${CollectionRegistry.put("mix", it.title)}") }
+                            onOpenMix = { nav.navigate("collection/${CollectionRegistry.put("mix", it.title)}") },
+                            onOpenDiscover = { nav.navigate("collection/${CollectionRegistry.put("discover", "Daily Discover")}") }
                         )
                     }
                     composable("search") {
@@ -197,14 +198,14 @@ private fun PremiumNavBar(current: String?, onSelect: (String) -> Unit) {
     val shape = RoundedCornerShape(28.dp)
     Box(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-            .shadow(18.dp, shape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.26f))
+            .shadow(24.dp, shape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.32f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.38f))
             .clip(shape)
             .background(
                 Brush.linearGradient(
                     listOf(
-                        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.58f),
-                        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.96f)
+                        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.78f),
+                        MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.98f)
                     )
                 )
             )
@@ -219,13 +220,19 @@ private fun PremiumNavBar(current: String?, onSelect: (String) -> Unit) {
                 val tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                 Column(
                     Modifier.weight(1f).padding(horizontal = 3.dp)
+                        .then(
+                            if (selected) Modifier.shadow(12.dp, RoundedCornerShape(20.dp),
+                                ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
+                                spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.50f))
+                            else Modifier
+                        )
                         .clip(RoundedCornerShape(20.dp))
                         .background(if (selected) accentGradient() else Brush.linearGradient(listOf(Color.Transparent, Color.Transparent)))
                         .pressable { onSelect(d.route) }
-                        .padding(vertical = 7.dp),
+                        .padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Icon(d.icon, d.label, tint = tint, modifier = Modifier.size(24.dp))
+                    Icon(d.icon, d.label, tint = tint, modifier = Modifier.size(26.dp))
                     Spacer(Modifier.height(2.dp))
                     Text(d.label, color = tint, style = MaterialTheme.typography.labelSmall,
                         fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold, maxLines = 1)

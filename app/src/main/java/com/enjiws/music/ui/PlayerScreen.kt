@@ -285,16 +285,16 @@ private fun PlayerScreenContent(onClose: () -> Unit, onQueue: () -> Unit) {
                     Icon(Icons.Rounded.SkipPrevious, "Sebelumnya", tint = white, modifier = Modifier.size(40.dp))
                 }
                 Box(
-                    Modifier.size(80.dp)
-                        .shadow(22.dp, CircleShape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.48f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.56f))
+                    Modifier.size(88.dp)
+                        .shadow(28.dp, CircleShape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.62f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.70f))
                         .pressable { PlayerHub.togglePlay() }
                         .clip(CircleShape).background(accentGradient())
-                        .border(1.dp, Color.White.copy(alpha = 0.30f), CircleShape),
+                        .border(1.dp, Color.White.copy(alpha = 0.38f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    if (s.buffering) CircularProgressIndicator(Modifier.size(36.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 3.dp)
+                    if (s.buffering) CircularProgressIndicator(Modifier.size(38.dp), color = MaterialTheme.colorScheme.onPrimary, strokeWidth = 3.dp)
                     else Icon(if (s.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, if (s.isPlaying) "Jeda" else "Putar",
-                        tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(38.dp))
+                        tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(42.dp))
                 }
                 IconButton(onClick = { PlayerHub.next() }, modifier = Modifier.size(64.dp)) {
                     Icon(Icons.Rounded.SkipNext, "Berikutnya", tint = white, modifier = Modifier.size(40.dp))

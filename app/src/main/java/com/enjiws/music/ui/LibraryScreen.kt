@@ -72,6 +72,7 @@ fun resolveCollection(kind: String, name: String): List<Track> {
         "folder" -> songs.filter { it.folder == name }.map { it.track }
         "history" -> Store.history.map { it.track }
         "mix" -> HomeFeed.mixes.firstOrNull { it.title == name }?.tracks.orEmpty()
+        "discover" -> com.enjiws.music.data.DailyDiscover.tracks()
         else -> emptyList()
     }
 }

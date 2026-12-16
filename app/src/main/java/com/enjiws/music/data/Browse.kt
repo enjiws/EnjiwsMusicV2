@@ -44,6 +44,7 @@ object BrowseRegistry {
 object HomeSections {
     val all = listOf(
         Triple("continue", "Lanjutkan mendengarkan", "Kartu besar lagu terakhir"),
+        Triple("discover", "Daily Discover", "40 lagu campuran harian untukmu"),
         Triple("recent", "Terakhir diputar", "Riwayat putar terbaru"),
         Triple("mix", "Daily Mix", "Campuran dari artis yang sering kamu dengar (online)"),
         Triple("artists", "Artis favoritmu", "Dari riwayat putarmu (online)"),
