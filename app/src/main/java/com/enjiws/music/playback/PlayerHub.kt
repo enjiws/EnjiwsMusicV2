@@ -2,14 +2,17 @@ package com.enjiws.music.playback
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import com.enjiws.music.MainActivity
 import com.enjiws.music.data.Track
 import com.enjiws.music.data.UiBus
+import com.enjiws.music.widget.PlayerWidgetProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -32,6 +35,7 @@ data class NowState(
  * tidak ada lagi polling status tiap 250-500 ms, semua didorong oleh listener pemutar.
  */
 object PlayerHub {
+    private var appContext: Context? = null
     private var controller: MediaController? = null
     private var connecting = false
     private val pending = mutableListOf<(MediaController) -> Unit>()
@@ -41,6 +45,7 @@ object PlayerHub {
     val state: StateFlow<NowState> = _state
 
     fun connect(context: Context) {
+        appContext = context.applicationContext
         if (controller != null || connecting) return
         connecting = true
         val app = context.applicationContext
@@ -88,6 +93,8 @@ object PlayerHub {
             speed = c.playbackParameters.speed,
             durationMs = c.duration.coerceAtLeast(0L)
         )
+        // Widget home screen mengikuti status terbaru (di-throttle di provider).
+        appContext?.let { PlayerWidgetProvider.updateAll(it) }
     }
 
     /** Posisi saat ini (ms). Dibaca langsung dari pemutar, hanya oleh UI yang sedang tampil. */
@@ -121,6 +128,23 @@ object PlayerHub {
             if (c.playbackState == Player.STATE_ENDED) c.seekToDefaultPosition()
             c.play()
         }
+    }
+
+    /**
+     * Untuk widget: putar/jeda bila ada antrean; bila antrean kosong, buka aplikasi.
+     * Bila controller belum terhubung, perintah diantrekan sampai terhubung
+     * (antrean tersimpan di service akan dimuat, jadi putar tetap jalan).
+     */
+    fun togglePlayOrOpen(context: Context) {
+        val c = controller
+        if (c != null && c.mediaItemCount == 0) {
+            context.startActivity(
+                Intent(context, MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            )
+            return
+        }
+        togglePlay()
     }
 
     fun next() = withController { it.seekToNextMediaItem() }

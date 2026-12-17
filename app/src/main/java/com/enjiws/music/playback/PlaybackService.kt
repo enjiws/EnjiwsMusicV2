@@ -40,6 +40,7 @@ import com.enjiws.music.data.UiBus
 import com.enjiws.music.data.friendlyError
 import com.enjiws.music.data.isNetworkError
 import com.enjiws.music.data.isSameSong
+import com.enjiws.music.widget.PlayerWidgetProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -68,6 +69,15 @@ class PlaybackService : MediaSessionService() {
     private var failStreak = 0
     private var lastRecordedId: String? = null
     private val saveRunnable = Runnable { saveQueue() }
+
+    // Progress widget home screen: refresh tiap 5 detik hanya saat lagu jalan.
+    private val widgetTick = object : Runnable {
+        override fun run() {
+            if (!::player.isInitialized || !player.isPlaying) return
+            PlayerWidgetProvider.updateAll(this@PlaybackService, force = true)
+            handler.postDelayed(this, 5_000L)
+        }
+    }
 
     // Auto-resume headset: ingat kalau jeda terjadi karena headset/Bluetooth
     // terputus saat lagu jalan, lalu lanjutkan saat tersambung lagi (maks. 15 menit).
@@ -166,6 +176,7 @@ class PlaybackService : MediaSessionService() {
     override fun onDestroy() {
         runCatching { unregisterReceiver(headsetReceiver) }
         handler.removeCallbacks(saveRunnable)
+        handler.removeCallbacks(widgetTick)
         saveQueue()
         scope.cancel()
         SleepTimer.attach(null)
@@ -187,6 +198,9 @@ class PlaybackService : MediaSessionService() {
         }
 
         override fun onIsPlayingChanged(isPlaying: Boolean) {
+            handler.removeCallbacks(widgetTick)
+            if (isPlaying) handler.postDelayed(widgetTick, 5_000L)
+            PlayerWidgetProvider.updateAll(this@PlaybackService, force = true)
             if (isPlaying) {
                 failStreak = 0
                 val item = player.currentMediaItem

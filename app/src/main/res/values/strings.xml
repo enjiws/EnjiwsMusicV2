@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Enjiws Music</string>
+    <string name="widget_description">Pemutar ENJIWS Music: cover, judul, progress, dan kontrol putar</string>
 </resources>
