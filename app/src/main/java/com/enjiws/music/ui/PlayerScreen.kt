@@ -237,7 +237,7 @@ private fun PlayerScreenContent(onClose: () -> Unit, onQueue: () -> Unit) {
                                 Modifier.size(side * 1.32f).background(
                                     Brush.radialGradient(
                                         listOf(
-                                            lerp(bg, MaterialTheme.colorScheme.primary, 0.38f).copy(alpha = 0.62f),
+                                            lerp(bg, MaterialTheme.colorScheme.primary, 0.25f).copy(alpha = 0.35f),
                                             MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
                                             Color.Transparent
                                         ),
@@ -249,7 +249,7 @@ private fun PlayerScreenContent(onClose: () -> Unit, onQueue: () -> Unit) {
                             CoverBox(
                                 track.cover,
                                 Modifier.size(side)
-                                    .shadow(28.dp, RoundedCornerShape(24.dp), ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.34f), spotColor = Color.Black.copy(alpha = 0.62f))
+                                    .shadow(18.dp, RoundedCornerShape(24.dp), ambientColor = Color.Black.copy(alpha = 0.55f), spotColor = Color.Black.copy(alpha = 0.65f))
                                     .graphicsLayer { scaleX = scale; scaleY = scale },
                                 radius = 24.dp, iconSize = side * 0.3f
                             )
@@ -286,7 +286,7 @@ private fun PlayerScreenContent(onClose: () -> Unit, onQueue: () -> Unit) {
                 }
                 Box(
                     Modifier.size(88.dp)
-                        .shadow(28.dp, CircleShape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.62f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.70f))
+                        .shadow(16.dp, CircleShape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.34f))
                         .pressable { PlayerHub.togglePlay() }
                         .clip(CircleShape).background(accentGradient())
                         .border(1.dp, Color.White.copy(alpha = 0.38f), CircleShape),

@@ -18,7 +18,7 @@
 
     <application
         android:name=".EnjiwsApp"
-        android:label="Enjiws Music"
+        android:label="E-Music"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:enableOnBackInvokedCallback="true"
@@ -48,7 +48,7 @@
         <receiver
             android:name=".widget.PlayerWidgetProvider"
             android:exported="true"
-            android:label="ENJIWS Music">
+            android:label="E-Music">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>

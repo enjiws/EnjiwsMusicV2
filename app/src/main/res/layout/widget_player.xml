@@ -31,7 +31,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="ENJIWS Music"
-            android:textColor="#F5F5F7"
+            android:textColor="#F2F3F5"
             android:textSize="15sp"
             android:textStyle="bold" />
 
@@ -42,7 +42,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="Ketuk untuk membuka"
-            android:textColor="#B8B8C0"
+            android:textColor="#AEB2BC"
             android:textSize="12sp" />
 
         <ProgressBar
@@ -54,7 +54,7 @@
             android:max="1000"
             android:progress="0"
             android:progressBackgroundTint="#33FFFFFF"
-            android:progressTint="#8AFF00" />
+            android:progressTint="#D7DAE0" />
 
         <LinearLayout
             android:layout_width="wrap_content"

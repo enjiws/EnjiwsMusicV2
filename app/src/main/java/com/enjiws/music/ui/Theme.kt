@@ -44,12 +44,18 @@ val EmeraldDeep = Color(0xFF0E3B2E)
 val HiResGold = Color(0xFFFFD36B)
 
 /** Teks utama & sekunder di atas permukaan gelap (kontras ≥ 12:1 dan ≥ 9:1 di atas hitam). */
-val Ink = Color(0xFFF5F5F7)
-val InkSoft = Color(0xFFB8B8C0)
+val Ink = Color(0xFFF2F3F5)
+val InkSoft = Color(0xFFAEB2BC)
+
+/** Silver platinum: aksen bawaan tema dark silver. */
+val Silver = Color(0xFFD7DAE0)
+val SilverBright = Color(0xFFF4F6F9)
+val Graphite = Color(0xFF2A2D33)
 
 /** Pilihan warna aksen (dipilih di Pengaturan). */
 data class Accent(val name: String, val color: Color, val onColor: Color, val container: Color, val glow: Color)
 val Accents = listOf(
+    Accent("Silver", Silver, Color(0xFF101114), Graphite, SilverBright),
     Accent("Lime", Lime, Color(0xFF0B1500), Color(0xFF263D00), LimeYellow),
     Accent("Emerald", Emerald, Color(0xFF00211A), Color(0xFF0E3B2E), Color(0xFF7CFFB2)),
     Accent("Emas", Color(0xFFFFC400), Color(0xFF241A00), Color(0xFF4A3600), Color(0xFFFFE082)),
@@ -84,17 +90,18 @@ private fun darkSchemeFor(accent: Accent): ColorScheme = darkColorScheme(
     primary = accent.color, onPrimary = accent.onColor,
     primaryContainer = accent.container, onPrimaryContainer = accent.color,
     secondary = InkSoft, onSecondary = Color(0xFF111113),
-    secondaryContainer = Color(0xFF2A2A2F), onSecondaryContainer = Ink,
+    secondaryContainer = Color(0xFF23242A), onSecondaryContainer = Ink,
     tertiary = HiResGold, onTertiary = Color(0xFF302300),
-    background = Color(0xFF08080A), onBackground = Ink,
-    surface = Color(0xFF08080A), onSurface = Ink,
-    surfaceVariant = Color(0xFF1C1C1F), onSurfaceVariant = InkSoft,
+    // Hitam pekat sejati: mewah di AMOLED dan piksel mati = hemat baterai.
+    background = Color(0xFF000000), onBackground = Ink,
+    surface = Color(0xFF000000), onSurface = Ink,
+    surfaceVariant = Color(0xFF17181C), onSurfaceVariant = InkSoft,
     surfaceContainerLowest = Color(0xFF000000),
-    surfaceContainerLow = Color(0xFF0F0F11),
-    surfaceContainer = Color(0xFF151517),
-    surfaceContainerHigh = Color(0xFF1C1C1F),
-    surfaceContainerHighest = Color(0xFF252529),
-    outline = Color(0xFF8A8A94), outlineVariant = Color(0xFF2C2C31),
+    surfaceContainerLow = Color(0xFF0A0A0C),
+    surfaceContainer = Color(0xFF111114),
+    surfaceContainerHigh = Color(0xFF17181C),
+    surfaceContainerHighest = Color(0xFF1F2026),
+    outline = Color(0xFF8E939E), outlineVariant = Color(0xFF2E3038),
     error = Color(0xFFFF7A7A)
 )
 
@@ -127,8 +134,8 @@ private val AppTypography = Typography(
     bodyMedium = TextStyle(fontFamily = Poppins, fontSize = 14.sp, lineHeight = 21.sp),
     bodySmall = TextStyle(fontFamily = Poppins, fontSize = 13.sp, lineHeight = 18.sp),
     labelLarge = TextStyle(fontFamily = Poppins, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
-    labelMedium = TextStyle(fontFamily = Poppins, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold),
-    labelSmall = TextStyle(fontFamily = Poppins, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.2.sp)
+    labelMedium = TextStyle(fontFamily = Poppins, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp),
+    labelSmall = TextStyle(fontFamily = Poppins, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.8.sp)
 )
 
 // Radius lebih konsisten: kecil untuk kontrol, sedang untuk kartu, besar untuk sheet.

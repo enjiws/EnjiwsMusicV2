@@ -46,10 +46,10 @@ val GlassBorder: Brush
         val accent = currentAccent()
         return Brush.linearGradient(
             listOf(
-                Color.White.copy(alpha = 0.34f),
-                accent.color.copy(alpha = 0.55f),
-                accent.glow.copy(alpha = 0.30f),
-                Color.White.copy(alpha = 0.08f)
+                Color.White.copy(alpha = 0.26f),
+                accent.color.copy(alpha = 0.20f),
+                accent.glow.copy(alpha = 0.12f),
+                Color.White.copy(alpha = 0.05f)
             )
         )
     }
@@ -104,43 +104,27 @@ fun Modifier.pressableLong(onLongClick: (() -> Unit)? = null, onClick: () -> Uni
         }
 }
 
-/** Latar aurora: hitam pekat dengan semburat cahaya aksen yang jauh lebih berani. */
+/** Latar dark silver: hitam pekat (AMOLED hemat baterai) + dua semburat silver sangat tipis. */
 fun Modifier.aurora(): Modifier = drawBehind {
     val w = size.width
     val h = size.height
-    drawRect(Color(0xFF050705))
+    drawRect(Color(0xFF000000))
     val accent = currentAccent()
-    val top = Offset(w * 0.12f, -h * 0.06f)
+    val top = Offset(w * 0.15f, -h * 0.08f)
     drawCircle(
         brush = Brush.radialGradient(
-            listOf(accent.color.copy(alpha = 0.42f), accent.glow.copy(alpha = 0.16f), Color.Transparent),
-            center = top, radius = w * 1.15f
+            listOf(accent.color.copy(alpha = 0.10f), Color.Transparent),
+            center = top, radius = w * 1.05f
         ),
-        radius = w * 1.15f, center = top
+        radius = w * 1.05f, center = top
     )
-    val side = Offset(w * 1.05f, h * 0.32f)
+    val floor = Offset(w * 0.85f, h * 1.08f)
     drawCircle(
         brush = Brush.radialGradient(
-            listOf(accent.glow.copy(alpha = 0.24f), accent.color.copy(alpha = 0.08f), Color.Transparent),
-            center = side, radius = w * 0.85f
+            listOf(accent.glow.copy(alpha = 0.05f), Color.Transparent),
+            center = floor, radius = w * 0.9f
         ),
-        radius = w * 0.85f, center = side
-    )
-    val floor = Offset(w * 0.40f, h * 1.06f)
-    drawCircle(
-        brush = Brush.radialGradient(
-            listOf(accent.container.copy(alpha = 0.55f), accent.color.copy(alpha = 0.12f), Color.Transparent),
-            center = floor, radius = w * 1.0f
-        ),
-        radius = w * 1.0f, center = floor
-    )
-    val core = Offset(w * 0.85f, h * 0.78f)
-    drawCircle(
-        brush = Brush.radialGradient(
-            listOf(accent.color.copy(alpha = 0.14f), Color.Transparent),
-            center = core, radius = w * 0.55f
-        ),
-        radius = w * 0.55f, center = core
+        radius = w * 0.9f, center = floor
     )
 }
 
@@ -152,14 +136,14 @@ fun GlassCard(modifier: Modifier = Modifier, radius: Dp = 24.dp, content: @Compo
     val base = MaterialTheme.colorScheme.surfaceContainer
     Box(
         modifier
-            .shadow(16.dp, shape, ambientColor = accent.color.copy(alpha = 0.30f), spotColor = accent.color.copy(alpha = 0.36f))
+            .shadow(8.dp, shape, ambientColor = Color.Black.copy(alpha = 0.55f), spotColor = Color.Black.copy(alpha = 0.65f))
             .clip(shape)
             .background(
                 Brush.linearGradient(
                     listOf(
-                        lerp(base, accent.container, 0.52f).copy(alpha = 0.96f),
-                        lerp(base, accent.color, 0.10f).copy(alpha = 0.90f),
-                        lerp(base, Color.Black, 0.34f).copy(alpha = 0.96f)
+                        lerp(base, Color.White, 0.07f).copy(alpha = 0.78f),
+                        lerp(base, accent.container, 0.28f).copy(alpha = 0.72f),
+                        lerp(base, Color.Black, 0.45f).copy(alpha = 0.82f)
                     )
                 )
             )
@@ -173,13 +157,13 @@ fun GlassIconButton(icon: ImageVector, desc: String, onClick: () -> Unit) {
     val accent = currentAccent()
     Box(
         Modifier.size(46.dp)
-            .shadow(8.dp, CircleShape, ambientColor = accent.color.copy(alpha = 0.20f), spotColor = accent.color.copy(alpha = 0.24f))
+            .shadow(4.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.45f), spotColor = Color.Black.copy(alpha = 0.55f))
             .pressable(onClick).clip(CircleShape)
             .background(
                 Brush.linearGradient(
                     listOf(
                         MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.92f),
-                        lerp(MaterialTheme.colorScheme.surfaceContainer, accent.container, 0.42f).copy(alpha = 0.92f)
+                        lerp(MaterialTheme.colorScheme.surfaceContainer, accent.container, 0.25f).copy(alpha = 0.88f)
                     )
                 )
             )
@@ -196,7 +180,7 @@ fun GradientCircleButton(onClick: () -> Unit, size: Dp, modifier: Modifier = Mod
     val accent = currentAccent()
     Box(
         modifier.size(size)
-            .shadow(16.dp, CircleShape, ambientColor = accent.color.copy(alpha = 0.45f), spotColor = accent.glow.copy(alpha = 0.55f))
+            .shadow(10.dp, CircleShape, ambientColor = accent.color.copy(alpha = 0.22f), spotColor = accent.glow.copy(alpha = 0.28f))
             .pressable(onClick)
             .clip(CircleShape).background(accentGradient())
             .border(1.dp, Color.White.copy(alpha = 0.28f), CircleShape),

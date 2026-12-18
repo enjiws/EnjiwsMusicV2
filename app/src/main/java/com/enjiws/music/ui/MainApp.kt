@@ -198,7 +198,7 @@ private fun PremiumNavBar(current: String?, onSelect: (String) -> Unit) {
     val shape = RoundedCornerShape(28.dp)
     Box(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)
-            .shadow(24.dp, shape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.32f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.38f))
+            .shadow(14.dp, shape, ambientColor = Color.Black.copy(alpha = 0.60f), spotColor = Color.Black.copy(alpha = 0.70f))
             .clip(shape)
             .background(
                 Brush.linearGradient(
@@ -222,8 +222,8 @@ private fun PremiumNavBar(current: String?, onSelect: (String) -> Unit) {
                     Modifier.weight(1f).padding(horizontal = 3.dp)
                         .then(
                             if (selected) Modifier.shadow(12.dp, RoundedCornerShape(20.dp),
-                                ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
-                                spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.50f))
+                                ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
+                                spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f))
                             else Modifier
                         )
                         .clip(RoundedCornerShape(20.dp))

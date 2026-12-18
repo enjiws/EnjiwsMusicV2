@@ -122,7 +122,7 @@ fun SettingsScreen(onBack: () -> Unit, onExport: () -> Unit, onImport: () -> Uni
             }
         }
         Text(
-            "Target ini hanya preferensi. Jika sumber tidak menyediakan kualitas tersebut, Enjiws Music memakai kualitas asli yang tersedia dan tidak melakukan upscaling.",
+            "Target ini hanya preferensi. Jika sumber tidak menyediakan kualitas tersebut, E-Music memakai kualitas asli yang tersedia dan tidak melakukan upscaling.",
             Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -204,7 +204,7 @@ fun SettingsScreen(onBack: () -> Unit, onExport: () -> Unit, onImport: () -> Uni
         ActionRow("Hapus riwayat putar", "${Store.history.size} lagu tercatat") { Store.clearHistory(); UiBus.toast("Riwayat dihapus") }
 
         HorizontalDivider(Modifier.padding(vertical = 12.dp))
-        Text("ENJIWS Music 2.13", Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("E-Music 2.14", Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("", Modifier.padding(bottom = 24.dp))
     }
     if (eq) EqualizerSheet { eq = false }

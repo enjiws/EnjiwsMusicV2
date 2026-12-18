@@ -151,11 +151,13 @@ fun CoverBox(model: Any?, modifier: Modifier, radius: Dp = 12.dp, iconSize: Dp =
 /** Empat batang equalizer kecil sebagai penanda lagu sedang diputar. */
 @Composable
 fun PlayingBars(active: Boolean = true, color: Color = MaterialTheme.colorScheme.primary) {
-    val t = rememberInfiniteTransition(label = "bars")
-    val durations = listOf(550, 750, 650, 850)
-    val heights = durations.map { d ->
-        t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(d, easing = LinearEasing), RepeatMode.Reverse), label = "b$d").value
-    }
+    // Animasi hanya berjalan saat lagu diputar; saat jeda batang statis (hemat baterai).
+    val heights = if (active) {
+        val t = rememberInfiniteTransition(label = "bars")
+        listOf(550, 750, 650, 850).map { d ->
+            t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(d, easing = LinearEasing), RepeatMode.Reverse), label = "b$d").value
+        }
+    } else listOf(0.3f, 0.3f, 0.3f, 0.3f)
     Row(Modifier.height(18.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.Bottom) {
         heights.forEach { h ->
             Box(Modifier.width(3.dp).height((4 + (if (active) h else 0.3f) * 12).dp).clip(RoundedCornerShape(2.dp)).background(color))
@@ -172,7 +174,7 @@ fun ShimmerBox(modifier: Modifier = Modifier, radius: Dp = 14.dp) {
     val shift by transition.animateFloat(
         initialValue = -1f,
         targetValue = 2f,
-        animationSpec = infiniteRepeatable(tween(1250, easing = LinearEasing), RepeatMode.Restart),
+        animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Restart),
         label = "shimmerShift"
     )
     val base = MaterialTheme.colorScheme.surfaceContainerHigh
@@ -225,7 +227,7 @@ fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifie
     ) {
         Box(
             Modifier.size(92.dp)
-                .shadow(18.dp, CircleShape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.34f))
+                .shadow(10.dp, CircleShape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f))
                 .clip(CircleShape)
                 .background(
                     Brush.radialGradient(
@@ -340,12 +342,12 @@ fun MiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(24.dp)
     Box(
         modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 7.dp)
-            .shadow(24.dp, shape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.38f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.44f))
+            .shadow(14.dp, shape, ambientColor = Color.Black.copy(alpha = 0.60f), spotColor = Color.Black.copy(alpha = 0.70f))
             .clip(shape)
             .background(
                 Brush.linearGradient(
                     listOf(
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.30f),
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
                         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f),
                         MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.98f)
                     )
@@ -373,7 +375,7 @@ fun MiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
                 IconButton(onClick = { PlayerHub.previous() }) { Icon(Icons.Rounded.SkipPrevious, "Sebelumnya") }
                 Box(
                     Modifier.size(46.dp)
-                        .shadow(12.dp, CircleShape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.42f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.48f))
+                        .shadow(8.dp, CircleShape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f))
                         .pressable { PlayerHub.togglePlay() }
                         .clip(CircleShape)
                         .background(accentGradient())

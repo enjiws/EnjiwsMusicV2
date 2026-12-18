@@ -98,7 +98,7 @@ class PlayerWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_next, actionIntent(context, ACTION_NEXT, 13))
 
             if (track == null) {
-                views.setTextViewText(R.id.widget_title, "ENJIWS Music")
+                views.setTextViewText(R.id.widget_title, "E-Music")
                 views.setTextViewText(R.id.widget_artist, "Ketuk untuk membuka")
                 views.setImageViewResource(R.id.widget_cover, R.mipmap.ic_launcher)
                 views.setImageViewResource(R.id.widget_play, R.drawable.ic_widget_play)
@@ -106,7 +106,7 @@ class PlayerWidgetProvider : AppWidgetProvider() {
                 return views
             }
 
-            views.setTextViewText(R.id.widget_title, track.title.ifBlank { "ENJIWS Music" })
+            views.setTextViewText(R.id.widget_title, track.title.ifBlank { "E-Music" })
             views.setTextViewText(R.id.widget_artist, track.artist)
             val art = if (cachedArtUrl == track.artworkUrl) cachedArt else null
             if (art != null) {

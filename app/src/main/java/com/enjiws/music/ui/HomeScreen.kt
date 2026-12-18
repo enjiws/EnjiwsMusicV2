@@ -98,7 +98,7 @@ fun HomeScreen(
                         Modifier.clip(RoundedCornerShape(50)).background(accentGradient())
                             .padding(horizontal = 12.dp, vertical = 5.dp)
                     ) {
-                        Text("ENJIWS MUSIC", color = MaterialTheme.colorScheme.onPrimary, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.8.sp)
+                        Text("E-MUSIC", color = MaterialTheme.colorScheme.onPrimary, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.8.sp)
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(greeting, style = MaterialTheme.typography.headlineLarge)
@@ -274,7 +274,7 @@ private fun QuickTile(icon: ImageVector, title: String, subtitle: String, modifi
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(44.dp)
-                    .shadow(10.dp, CircleShape, ambientColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f), spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.40f))
+                    .shadow(6.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.45f), spotColor = Color.Black.copy(alpha = 0.55f))
                     .clip(CircleShape).background(accentGradient())
                     .border(1.dp, Color.White.copy(alpha = 0.24f), CircleShape),
                 contentAlignment = Alignment.Center
@@ -315,7 +315,7 @@ private fun HeroCard(track: Track, onPlay: () -> Unit) {
         Box(
             Modifier.fillMaxSize().background(
                 Brush.horizontalGradient(
-                    listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.34f), Color.Transparent)
+                    listOf(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f), Color.Transparent)
                 )
             )
         )
@@ -347,7 +347,7 @@ private fun DiscoverCard(tracks: List<Track>, onOpen: () -> Unit) {
     val accent = currentAccent()
     Box(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)
-            .shadow(24.dp, shape, ambientColor = accent.color.copy(alpha = 0.45f), spotColor = accent.glow.copy(alpha = 0.40f))
+            .shadow(14.dp, shape, ambientColor = Color.Black.copy(alpha = 0.55f), spotColor = Color.Black.copy(alpha = 0.65f))
             .clip(shape)
             .background(
                 Brush.linearGradient(

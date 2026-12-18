@@ -121,7 +121,7 @@ object Prefs {
     }
 
     fun updateThemeMode(v: Int) { themeMode = v; sp.edit().putInt("theme", v).apply() }
-    fun updateAccent(v: Int) { accent = v.coerceIn(0, 4); sp.edit().putInt("accent", accent).apply() }
+    fun updateAccent(v: Int) { accent = v.coerceIn(0, 5); sp.edit().putInt("accent", accent).apply() }
     fun updateDynamicColor(v: Boolean) { dynamicColor = v; sp.edit().putBoolean("dynamic", v).apply() }
     fun updateAutoplay(v: Boolean) { autoplay = v; sp.edit().putBoolean("autoplay", v).apply() }
     fun sectionOn(key: String): Boolean = key !in hiddenSections

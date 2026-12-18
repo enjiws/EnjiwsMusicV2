@@ -28,7 +28,7 @@ object Downloads {
                 val dm = app.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
                 val req = DownloadManager.Request(Uri.parse(opt.url))
                     .setTitle(track.title)
-                    .setDescription("ENJIWS Music")
+                    .setDescription("E-Music")
                     .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                     .setDestinationInExternalPublicDir(Environment.DIRECTORY_MUSIC, "ENJIWS/$file")
                 @Suppress("DEPRECATION")
