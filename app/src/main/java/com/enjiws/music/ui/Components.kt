@@ -82,6 +82,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.enjiws.music.data.Downloads
+import com.enjiws.music.data.knownAudioInfo
 import androidx.compose.material3.CircularProgressIndicator
 import com.enjiws.music.data.Prefs
 import com.enjiws.music.data.DownloadOptions
@@ -243,6 +244,27 @@ fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifie
     }
 }
 
+
+/** Badge kualitas jujur dari metadata yang diketahui: Lossless/Hi-Res hanya untuk sumber lossless asli. */
+@Composable
+fun LosslessBadge(track: Track) {
+    val info = track.knownAudioInfo() ?: return
+    val label = when {
+        info.hiRes -> "Hi-Res"
+        info.lossless -> "Lossless"
+        else -> return
+    }
+    Spacer(Modifier.width(6.dp))
+    Box(
+        Modifier.clip(RoundedCornerShape(50))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.20f))
+            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f), RoundedCornerShape(50))
+            .padding(horizontal = 7.dp, vertical = 2.dp)
+    ) {
+        Text(label, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+    }
+}
+
 /** Satu baris lagu. [playlistId] diteruskan ke menu supaya "hapus dari playlist" muncul di konteks yang tepat.
  *  Tekan lama barisnya juga membuka menu lagu yang sama seperti tombol titik tiga. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -291,8 +313,11 @@ fun TrackRow(
                 if (showSource && track.source.isNotBlank() && !track.isLocal) append(" · ").append(track.source)
                 if (track.isPreview) append(" · Pratinjau")
             }
-            Text(sub, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(sub, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f, fill = false))
+                LosslessBadge(track)
+            }
         }
         if (current) {
             PlayingBars(active = now.isPlaying)
@@ -335,8 +360,11 @@ fun MiniPlayer(onOpen: () -> Unit, modifier: Modifier = Modifier) {
                 Spacer(Modifier.width(11.dp))
                 Column(Modifier.weight(1f)) {
                     Text(track.title, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                    Text(track.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(track.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f, fill = false))
+                        LosslessBadge(track)
+                    }
                 }
                 if (s.isPlaying) {
                     PlayingBars(active = true)

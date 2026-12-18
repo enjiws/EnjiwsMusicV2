@@ -31,7 +31,7 @@ object StreamResolver {
     /** Kunci yang sama untuk Track lengkap maupun Track minimal dari URI resolve. */
     fun refOf(t: Track): String = t.youtubeUrl.ifBlank { t.soundcloudUrl.ifBlank { t.pipedId.ifBlank { t.subId.ifBlank { t.audioUrl } } } }
 
-    private fun cacheKey(t: Track) = "${t.youtubeUrl}|${t.soundcloudUrl}|${t.pipedId}|${t.subId}|${t.audioUrl}|${Prefs.dataSaver}"
+    private fun cacheKey(t: Track) = "${t.youtubeUrl}|${t.soundcloudUrl}|${t.pipedId}|${t.subId}|${t.audioUrl}|${Prefs.dataSaver}|${Prefs.preferredAudioQuality}"
 
     private fun formatName(ext: String): String = when (ext.lowercase()) {
         "m4a", "aac" -> "AAC"

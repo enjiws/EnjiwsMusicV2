@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
@@ -27,7 +28,9 @@ data class NowState(
     val shuffle: Boolean = false,
     val repeat: Int = Player.REPEAT_MODE_OFF,
     val speed: Float = 1f,
-    val durationMs: Long = 0L
+    val durationMs: Long = 0L,
+    /** Format audio asli yang sedang di-decode ExoPlayer (mis. "FLAC · 96 kHz · 2 ch"). Kosong bila belum terbaca. */
+    val decoderFormat: String = ""
 )
 
 /**
@@ -91,11 +94,36 @@ object PlayerHub {
             shuffle = c.shuffleModeEnabled,
             repeat = c.repeatMode,
             speed = c.playbackParameters.speed,
-            durationMs = c.duration.coerceAtLeast(0L)
+            durationMs = c.duration.coerceAtLeast(0L),
+            decoderFormat = decoderFormatOf(c)
         )
         // Widget home screen mengikuti status terbaru (di-throttle di provider).
         appContext?.let { PlayerWidgetProvider.updateAll(it) }
     }
+
+    /** Baca format track audio terpilih langsung dari ExoPlayer; ini format sumber yang benar-benar di-decode. */
+    private fun decoderFormatOf(c: MediaController): String = runCatching {
+        val group = c.currentTracks.groups.firstOrNull { it.type == C.TRACK_TYPE_AUDIO && it.isSelected }
+            ?: return ""
+        val f = (0 until group.length).firstOrNull { group.isTrackSelected(it) }
+            ?.let { group.getTrackFormat(it) } ?: return ""
+        val name = when (f.sampleMimeType?.lowercase()) {
+            "audio/flac" -> "FLAC"
+            "audio/alac" -> "ALAC"
+            "audio/raw" -> "PCM/WAV"
+            "audio/mpeg" -> "MP3"
+            "audio/mp4a-latm" -> "AAC"
+            "audio/opus" -> "Opus"
+            "audio/vorbis" -> "Vorbis"
+            else -> f.codecs?.substringBefore('.')?.uppercase() ?: f.sampleMimeType?.substringAfter('/')?.uppercase() ?: ""
+        }
+        val parts = mutableListOf<String>()
+        if (name.isNotBlank()) parts += name
+        if (f.sampleRate > 0) parts += "${com.enjiws.music.data.khz(f.sampleRate)} kHz"
+        if (f.channelCount > 0) parts += "${f.channelCount} ch"
+        if (f.bitrate > 0) parts += "${f.bitrate / 1000} kbps"
+        parts.joinToString(" · ")
+    }.getOrDefault("")
 
     /** Posisi saat ini (ms). Dibaca langsung dari pemutar, hanya oleh UI yang sedang tampil. */
     fun position(): Long = controller?.currentPosition?.coerceAtLeast(0L) ?: 0L

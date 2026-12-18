@@ -33,6 +33,7 @@ import com.enjiws.music.data.AudioInfoRepo
 import com.enjiws.music.data.StreamResolver
 import com.enjiws.music.data.Track
 import com.enjiws.music.playback.PathStep
+import com.enjiws.music.playback.PlayerHub
 import com.enjiws.music.playback.SignalPath
 
 /** Jalur sinyal: sumber -> decoder -> pemrosesan -> mixer Android -> output. */
@@ -41,7 +42,7 @@ import com.enjiws.music.playback.SignalPath
 fun SignalPathSheet(track: Track, speed: Float, onEffects: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val info = AudioInfoRepo.info[StreamResolver.refOf(track)]
-    val steps = SignalPath.steps(context, track, info, speed)
+    val steps = SignalPath.steps(context, track, info, speed, PlayerHub.state.value.decoderFormat)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp)) {
             Text("Jalur sinyal", style = MaterialTheme.typography.titleMedium)

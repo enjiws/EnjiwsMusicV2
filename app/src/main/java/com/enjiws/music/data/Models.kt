@@ -21,7 +21,15 @@ data class Track(
     val album: String = "",
     val localId: Long = 0L,
     /** ID lagu di server Subsonic/Navidrome pribadi. */
-    val subId: String = ""
+    val subId: String = "",
+    /** Ekstensi/format sumber bila diketahui (flac, mp3, opus, ...). Kosong = belum diketahui. */
+    val suffix: String = "",
+    /** Bit depth sumber bila diketahui (16/24). 0 = belum diketahui. */
+    val bitDepth: Int = 0,
+    /** Sample rate sumber (Hz) bila diketahui. 0 = belum diketahui. */
+    val samplingRate: Int = 0,
+    /** Bitrate sumber (kbps) bila diketahui. 0 = belum diketahui. */
+    val bitRateKbps: Int = 0
 ) {
     val isLocal: Boolean get() = source == SOURCE_LOCAL
     val isPreview: Boolean get() = source == "Apple Music"
@@ -50,6 +58,7 @@ data class Track(
         put("durationSeconds", durationSeconds); put("source", source); put("audioUrl", audioUrl)
         put("youtubeUrl", youtubeUrl); put("soundcloudUrl", soundcloudUrl); put("storeUrl", storeUrl)
         put("pipedId", pipedId); put("album", album); put("localId", localId); put("subId", subId)
+        put("suffix", suffix); put("bitDepth", bitDepth); put("samplingRate", samplingRate); put("bitRateKbps", bitRateKbps)
     }
 
     companion object {
@@ -59,7 +68,9 @@ data class Track(
             source = o.optString("source"), audioUrl = o.optString("audioUrl"),
             youtubeUrl = o.optString("youtubeUrl"), soundcloudUrl = o.optString("soundcloudUrl"),
             storeUrl = o.optString("storeUrl"), pipedId = o.optString("pipedId"),
-            album = o.optString("album"), localId = o.optLong("localId"), subId = o.optString("subId")
+            album = o.optString("album"), localId = o.optLong("localId"), subId = o.optString("subId"),
+            suffix = o.optString("suffix"), bitDepth = o.optInt("bitDepth"),
+            samplingRate = o.optInt("samplingRate"), bitRateKbps = o.optInt("bitRateKbps")
         )
     }
 }

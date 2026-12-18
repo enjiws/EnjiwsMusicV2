@@ -38,7 +38,7 @@ object LocalLibrary {
         val projection = mutableListOf(
             MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST,
             MediaStore.Audio.Media.ALBUM, MediaStore.Audio.Media.DURATION, MediaStore.Audio.Media.DATE_ADDED,
-            MediaStore.Audio.Media.ALBUM_ID
+            MediaStore.Audio.Media.ALBUM_ID, MediaStore.Audio.Media.MIME_TYPE
         )
         // RELATIVE_PATH baru ada di Android 10; di bawahnya pakai DATA.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -60,6 +60,7 @@ object LocalLibrary {
                 val iDur = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
                 val iDate = c.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
                 val iAlbumId = c.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
+                val iMime = c.getColumnIndex(MediaStore.Audio.Media.MIME_TYPE)
                 val iRel = c.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
                 val iData = c.getColumnIndex(MediaStore.Audio.Media.DATA)
                 while (c.moveToNext()) {
@@ -84,7 +85,8 @@ object LocalLibrary {
                             durationSeconds = c.getLong(iDur) / 1000,
                             source = SOURCE_LOCAL,
                             audioUrl = ContentUris.withAppendedId(base, id).toString(),
-                            localId = id
+                            localId = id,
+                            suffix = suffixOfMime(if (iMime >= 0) c.getString(iMime).orEmpty() else "")
                         ),
                         folder, c.getLong(iDate)
                     )
@@ -95,4 +97,19 @@ object LocalLibrary {
         }
         return out
     }
+}
+
+/** MIME MediaStore -> ekstensi format, untuk badge kualitas lagu lokal (termasuk FLAC/WAV/ALAC). */
+private fun suffixOfMime(mime: String): String = when (mime.lowercase()) {
+    "audio/flac", "audio/x-flac" -> "flac"
+    "audio/alac" -> "alac"
+    "audio/x-wav", "audio/wav", "audio/vnd.wave", "audio/raw" -> "wav"
+    "audio/x-aiff", "audio/aiff" -> "aiff"
+    "audio/x-ape" -> "ape"
+    "audio/x-wavpack" -> "wv"
+    "audio/mpeg" -> "mp3"
+    "audio/mp4", "audio/mp4a-latm", "audio/aac", "audio/x-m4a" -> "m4a"
+    "audio/opus" -> "opus"
+    "audio/ogg", "audio/vorbis" -> "ogg"
+    else -> ""
 }

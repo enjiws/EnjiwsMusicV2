@@ -12,8 +12,8 @@ android {
         applicationId = "com.enjiws.music"
         minSdk = 24
         targetSdk = 35
-        versionCode = 11
-        versionName = "2.12"
+        versionCode = 12
+        versionName = "2.13"
     }
 
     buildFeatures {

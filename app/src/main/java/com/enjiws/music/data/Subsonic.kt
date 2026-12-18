@@ -56,7 +56,11 @@ object Subsonic {
             artworkUrl = if (cover.isNotBlank()) url("getCoverArt", "id=${enc(cover)}&size=600") else "",
             durationSeconds = o.optLong("duration"),
             source = "Server",
-            subId = id
+            subId = id,
+            suffix = o.optString("suffix").lowercase(),
+            bitDepth = o.optInt("bitDepth"),
+            samplingRate = o.optInt("samplingRate"),
+            bitRateKbps = o.optInt("bitRate")
         )
     }
 
@@ -90,7 +94,21 @@ object Subsonic {
             "${suffix.uppercase()} · $bits-bit/$khz kHz"
         } else ""
         val channels = song?.optInt("channelCount") ?: 0
-        val lossless = suffix.lowercase() in setOf("flac", "alac", "wav", "wave", "aiff", "aif", "ape", "wv", "dsf", "dff")
+        val lossless = isLosslessSuffix(suffix)
+        // Hormati hemat data / target Standard: minta MP3 hasil konversi server, dan labeli apa adanya.
+        // Target Lossless ke atas (default) selalu file asli format=raw, tidak pernah di-transcode.
+        val transcodeKbps = when {
+            Prefs.dataSaver -> 192
+            Prefs.preferredAudioQuality == AudioQuality.STANDARD -> 320
+            else -> 0
+        }
+        if (transcodeKbps > 0 && (lossless || kbps > transcodeKbps)) {
+            val tInfo = AudioInfo(format = "MP3", kbps = transcodeKbps, channels = channels, lossless = false)
+            return Resolved(
+                url("stream", "id=${enc(id)}&format=mp3&maxBitRate=$transcodeKbps"),
+                "mp3", transcodeKbps, "MP3 · $transcodeKbps kbps · konversi server", tInfo
+            )
+        }
         val info = AudioInfo(format = suffix.uppercase(), sampleRateHz = hz, bitDepth = bits, kbps = kbps, channels = channels, lossless = lossless)
         return Resolved(url("stream", "id=${enc(id)}&format=raw"), suffix, kbps, label, info)
     }
@@ -102,7 +120,7 @@ object Subsonic {
         val kbps = song?.optInt("bitRate") ?: 0
         val bits = song?.optInt("bitDepth") ?: 0
         val hz = song?.optInt("samplingRate") ?: 0
-        val lossless = suffix.lowercase() in setOf("flac", "alac", "wav", "wave", "aiff", "aif", "ape", "wv", "dsf", "dff")
+        val lossless = isLosslessSuffix(suffix)
         val info = AudioInfo(format = suffix.uppercase(), sampleRateHz = hz, bitDepth = bits, kbps = kbps, lossless = lossless)
         val tier = when {
             !lossless -> "Asli"

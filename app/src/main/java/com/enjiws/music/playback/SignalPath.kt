@@ -13,7 +13,7 @@ data class PathStep(val label: String, val title: String, val detail: String = "
 /** Menyusun jalur sinyal dari sumber sampai output, memakai data asli (bukan tebakan) sejauh bisa dibaca. */
 object SignalPath {
 
-    fun steps(context: Context, track: Track, info: AudioInfo?, speed: Float): List<PathStep> {
+    fun steps(context: Context, track: Track, info: AudioInfo?, speed: Float, decoderFormat: String = ""): List<PathStep> {
         val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val out = mutableListOf<PathStep>()
 
@@ -34,7 +34,11 @@ object SignalPath {
         val bitNote = if (info != null && info.lossless && info.bitDepth == 0) " Bit depth tidak terbaca dari file." else ""
         out += PathStep("SUMBER", source, info?.detail ?: "Membaca info…", sourceNote + bitNote)
 
-        out += PathStep("DECODER", "Media3 ExoPlayer", if (Prefs.floatOutput) "Decoder bawaan perangkat, output 32-bit float" else "Decoder bawaan perangkat, hasilnya PCM")
+        val decoderDetail = buildString {
+            if (decoderFormat.isNotBlank()) append("Format ter-decode: ").append(decoderFormat).append(". ")
+            append(if (Prefs.floatOutput) "Decoder bawaan perangkat, output 32-bit float" else "Decoder bawaan perangkat, hasilnya PCM")
+        }
+        out += PathStep("DECODER", "Media3 ExoPlayer", decoderDetail)
 
         val dsp = buildList {
             if (Prefs.eqEnabled) add("Equalizer")

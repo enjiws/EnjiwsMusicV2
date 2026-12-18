@@ -39,6 +39,23 @@ data class AudioInfo(
 
 fun khz(hz: Int): String = if (hz % 1000 == 0) "${hz / 1000}" else "%.1f".format(hz / 1000.0)
 
+/** Ekstensi yang benar-benar lossless. Di luar ini jangan pernah dilabeli lossless. */
+val LOSSLESS_SUFFIXES = setOf("flac", "alac", "wav", "wave", "aiff", "aif", "ape", "wv", "dsf", "dff")
+
+fun isLosslessSuffix(suffix: String): Boolean = suffix.lowercase() in LOSSLESS_SUFFIXES
+
+/** Info kualitas dari metadata yang sudah menempel di Track (server/lokal), tanpa probing file. Null bila tidak diketahui. */
+fun Track.knownAudioInfo(): AudioInfo? {
+    if (suffix.isBlank()) return null
+    return AudioInfo(
+        format = suffix.uppercase(),
+        sampleRateHz = samplingRate,
+        bitDepth = bitDepth,
+        kbps = bitRateKbps,
+        lossless = isLosslessSuffix(suffix)
+    )
+}
+
 /** Menyimpan info audio per lagu. Lagu online diisi oleh StreamResolver, lagu lokal dibaca dari file. */
 object AudioInfoRepo {
     val info = mutableStateMapOf<String, AudioInfo>()
@@ -60,6 +77,10 @@ object AudioInfoRepo {
         "audio/flac" -> "FLAC" to true
         "audio/alac" -> "ALAC" to true
         "audio/raw", "audio/x-wav", "audio/wav", "audio/vnd.wave" -> "WAV" to true
+        "audio/x-aiff", "audio/aiff" -> "AIFF" to true
+        "audio/x-ape" -> "APE" to true
+        "audio/x-wavpack" -> "WavPack" to true
+        "audio/x-dsf", "audio/x-dff" -> "DSD" to true
         "audio/mpeg" -> "MP3" to false
         "audio/mp4a-latm" -> "AAC" to false
         "audio/opus" -> "Opus" to false
